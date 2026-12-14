@@ -35,7 +35,7 @@
                     >
                 </div>
 
-                <button type="submit" class="form-submit">Sign in</button>
+                <button type="submit" class="form-submit" data-test="login-button">Sign in</button>
             </form>
 
             <p class="form-footer">
