@@ -33,5 +33,5 @@ it('logs out a user', function () {
         ->click('Logout')
         ->assertPathIs('/');
 
-        $this->assertGuest();
+    $this->assertGuest();
 });

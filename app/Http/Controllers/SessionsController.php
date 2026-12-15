@@ -21,6 +21,7 @@ class SessionsController extends Controller
 
         if (Auth::attempt($attributes)) {
             $request->session()->regenerate();
+
             return redirect()->intended('/')->with('success', 'You are logged in!');
         }
 
@@ -32,7 +33,7 @@ class SessionsController extends Controller
     public function destroy()
     {
         Auth::logout();
+
         return redirect('/');
     }
-
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 it('Registers a new user', function () {
     visit('/register')
         ->fill('name', 'John Doe')

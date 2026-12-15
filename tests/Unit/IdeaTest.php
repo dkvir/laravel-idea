@@ -9,7 +9,6 @@ test('it belongs to a user', function () {
     expect($idea->user)->tobeInstanceOf(User::class);
 });
 
-
 test('it can have steps', function () {
     $idea = Idea::factory()->create();
 
