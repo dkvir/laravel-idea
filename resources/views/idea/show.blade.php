@@ -44,7 +44,7 @@
                 Added {{ $idea->created_at->format('M j, Y') }}
             </p>
         </section>
-        @if ($idea->links->count())
+        @if (count($idea->links ?? []))
             <x-idea.links :idea="$idea" />
         @endif
     </article>

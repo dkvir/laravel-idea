@@ -6,10 +6,10 @@
                     <h1 id="ideas-title" class="text-2xl font-bold">Ideas</h1>
                     <p class="mt-2 text-sm text-muted-foreground">Keep track of the ideas you want to work on.</p>
                 </div>
-                <a href="#"
+                <button type="button" onclick="document.getElementById('create-idea').showModal()"
                     class="inline-flex items-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85">
                     Create idea
-                </a>
+                </button>
             </div>
         </header>
 
@@ -49,5 +49,83 @@
                 You don’t have any ideas yet.
             </p>
         @endforelse
+
+        <x-idea.modal name="create-idea" title="Create Idea">
+            <form action="{{ route('ideas.store') }}" method="POST" class="idea-form">
+                @csrf
+                <div class="idea-form-fields">
+                    <div class="form-field">
+                        <label for="idea-title" class="form-label">Title</label>
+                        <input id="idea-title" name="title" type="text" class="form-input"
+                            placeholder="Give your idea a name" value="{{ old('title') }}" maxlength="255" required
+                            autofocus>
+                        @error('title')
+                            <p class="field-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="form-field">
+                        <label for="idea-description" class="form-label">Description</label>
+                        <textarea id="idea-description" name="description" class="form-input form-textarea" rows="3"
+                            placeholder="What is the idea about?">{{ old('description') }}</textarea>
+                        @error('description')
+                            <p class="field-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="idea-form-grid">
+                        <div class="form-field" x-data="{ status: @js(old('status', App\IdeaStatus::PENDING->value)) }">
+                            <label for="idea-status" class="form-label">Status</label>
+                            <select id="idea-status" name="status" x-model="status" class="form-input form-select"
+                                required>
+                                @foreach (App\IdeaStatus::cases() as $status)
+                                    <option value="{{ $status->value }}" @selected(old('status', App\IdeaStatus::PENDING->value) === $status->value)>
+                                        {{ $status->label() }}
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            <input type="hidden" :value="status">
+
+                            @error('status')
+                                <p class="field-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="form-field">
+                            <label for="idea-image-path" class="form-label">Image path <span
+                                    class="form-optional">Optional</span></label>
+                            <input id="idea-image-path" name="image_path" type="text" class="form-input"
+                                placeholder="images/idea-cover.jpg" value="{{ old('image_path') }}" maxlength="255">
+                            @error('image_path')
+                                <p class="field-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="idea-links" class="form-label">Links <span
+                                class="form-optional">Optional</span></label>
+                        <textarea id="idea-links" name="links" class="form-input form-textarea" rows="3"
+                            placeholder="https://example.com/\nhttps://another-example.com/">{{ is_array(old('links')) ? implode("\n", old('links')) : old('links') }}</textarea>
+                        <p class="form-hint">Add one URL per line.</p>
+                        @error('links.*')
+                            <p class="field-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="idea-form-actions">
+                    <button type="button" class="form-cancel" onclick="this.closest('dialog').close()">Cancel</button>
+                    <button type="submit" class="idea-form-submit">Create idea</button>
+                </div>
+            </form>
+        </x-idea.modal>
+
+        @if ($errors->any())
+            <script>
+                document.getElementById('create-idea').showModal();
+            </script>
+        @endif
     </section>
 </x-layout>
