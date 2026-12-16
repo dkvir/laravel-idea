@@ -32,7 +32,7 @@ class StoreIdeaRequest extends FormRequest
             'status' => ['required', Rule::enum(IdeaStatus::class)],
             'image_path' => ['nullable', 'string', 'max:255'],
             'links' => ['nullable', 'array'],
-            'links.*' => ['url', 'max:2048'],
+            'links.*' => ['url', 'max:255'],
         ];
     }
 }

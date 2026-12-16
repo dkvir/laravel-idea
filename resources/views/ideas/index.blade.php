@@ -51,7 +51,11 @@
         @endforelse
 
         <x-idea.modal name="create-idea" title="Create Idea">
-            <form action="{{ route('ideas.store') }}" method="POST" class="idea-form">
+            <form x-data="{
+                status: 'pending',
+                newLink: '',
+                links: [],
+            }" action="{{ route('ideas.store') }}" method="POST" class="idea-form">
                 @csrf
                 <div class="idea-form-fields">
                     <div class="form-field">
@@ -106,9 +110,26 @@
                     <div class="form-field">
                         <label for="idea-links" class="form-label">Links <span
                                 class="form-optional">Optional</span></label>
-                        <textarea id="idea-links" name="links" class="form-input form-textarea" rows="3"
-                            placeholder="https://example.com/\nhttps://another-example.com/">{{ is_array(old('links')) ? implode("\n", old('links')) : old('links') }}</textarea>
-                        <p class="form-hint">Add one URL per line.</p>
+
+                        <template x-for="(link, index) in links" :key="index">
+                            <div class="flex items-center gap-2">
+                                <input type="url" name="links[]" x-model="links[index]" class="form-input"
+                                    :aria-label="`Link ${index + 1}`" readonly>
+                                <button type="button" class="form-add-link" @click="links.splice(index, 1)"
+                                    :aria-label="`Remove link ${index + 1}`">
+                                    Remove
+                                </button>
+                            </div>
+                        </template>
+                        <div class="flex items-center gap-2">
+                            <input type="url" id="idea-links" x-model="newLink" class="form-input"
+                                placeholder="https://example.com">
+                            <button type="button" class="form-add-link"
+                                @click="links.push(newLink.trim()); newLink = ''" :disabled="!newLink.trim()">
+                                Add
+                            </button>
+                        </div>
+                        <p class="form-hint">Enter a URL and select Add.</p>
                         @error('links.*')
                             <p class="field-error">{{ $message }}</p>
                         @enderror
