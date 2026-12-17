@@ -29,7 +29,7 @@
         </div>
 
         @forelse ($ideas as $idea)
-            <a href="{{ route('ideas.show', $idea) }}"
+            <a href="{{ route('idea.show', $idea) }}"
                 class="block rounded-xl border border-border bg-card p-6 text-foreground no-underline transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="font-semibold">{{ $idea->title }}</h2>
@@ -54,8 +54,11 @@
             <form x-data="{
                 status: 'pending',
                 newLink: '',
-                links: [],
-            }" action="{{ route('ideas.store') }}" method="POST" class="idea-form">
+                links: @js(old('links', [])),
+                newStep: '',
+                steps: @js(old('steps', [])),
+            }" action="{{ route('ideas.store') }}" method="POST" class="idea-form"
+                enctype="multipart/form-data">
                 @csrf
                 <div class="idea-form-fields">
                     <div class="form-field">
@@ -73,6 +76,18 @@
                         <textarea id="idea-description" name="description" class="form-input form-textarea" rows="3"
                             placeholder="What is the idea about?">{{ old('description') }}</textarea>
                         @error('description')
+                            <p class="field-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="form-field">
+                        <label for="idea-image" class="form-label">Upload image <span
+                                class="form-optional">Optional</span></label>
+                        <input type="file" name="image" id="idea-image" accept="image/*"
+                            aria-describedby="idea-image-hint"
+                            class="block w-full cursor-pointer rounded-lg border border-dashed border-border bg-background px-3.5 py-3 text-sm text-muted-foreground outline-none transition hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 file:mr-4 file:cursor-pointer file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary-foreground hover:file:bg-primary/85">
+                        <p id="idea-image-hint" class="form-hint">Choose an image from your device.</p>
+                        @error('image')
                             <p class="field-error">{{ $message }}</p>
                         @enderror
                     </div>
@@ -134,10 +149,41 @@
                             <p class="field-error">{{ $message }}</p>
                         @enderror
                     </div>
+
+                    <div class="form-field">
+                        <label for="idea-steps" class="form-label">Steps <span
+                                class="form-optional">Optional</span></label>
+
+                        <template x-for="(step, index) in steps" :key="index">
+                            <div class="flex items-center gap-2">
+                                <input type="text" name="steps[]" x-model="steps[index]" class="form-input"
+                                    :aria-label="`Step ${index + 1}`" readonly>
+                                <button type="button" class="form-add-link" @click="steps.splice(index, 1)"
+                                    :aria-label="`Remove step ${index + 1}`">
+                                    Remove
+                                </button>
+                            </div>
+                        </template>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="idea-steps" x-model="newStep" class="form-input"
+                                placeholder="Describe a step" maxlength="255"
+                                @keydown.enter.prevent="if (newStep.trim()) { steps.push(newStep.trim()); newStep = '' }">
+                            <button type="button" class="form-add-link"
+                                @click="steps.push(newStep.trim()); newStep = ''"
+                                :disabled="!newStep.trim() || newStep.trim().length > 255">
+                                Add
+                            </button>
+                        </div>
+                        <p class="form-hint">Enter a step and select Add.</p>
+                        @error('steps.*')
+                            <p class="field-error">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
 
                 <div class="idea-form-actions">
-                    <button type="button" class="form-cancel" onclick="this.closest('dialog').close()">Cancel</button>
+                    <button type="button" class="form-cancel"
+                        onclick="this.closest('dialog').close()">Cancel</button>
                     <button type="submit" class="idea-form-submit">Create idea</button>
                 </div>
             </form>
